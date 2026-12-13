@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проверка брони</title>
+</head>
+<body>
+  <button type="button" id="check-booking">Проверить бронь</button>
+  <p id="booking-status" role="status"></p>
+
+  <script>
+    const button = document.getElementById('check-booking');
+    const status = document.getElementById('booking-status');
+
+    button.addEventListener('click', () => {
+      status.textContent = 'Зал занят с 14:00 до 15:00';
+    });
+  </script>
+</body>
+</html>
