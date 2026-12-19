@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Один день Маши Выгораши</title>
+  <link rel="stylesheet" href="design/fluid-reveal.css">
+  <link rel="stylesheet" href="design/day.css">
+</head>
+<body>
+  <header class="masthead">
+    <span class="brand"><img class="brandmark" src="design/masha-mark.webp" alt="Портрет Маши"><span class="brand-name">Один день Маши Выгораши</span></span>
+    <span class="mastnote">Интерактивный тренажёр</span>
+  </header>
+  <main>
+    <section id="intro">
+      <div class="cover">
+        <div class="cover-copy">
+          <h1>Один день<br><span>Маши Выгораши</span></h1>
+          <p>Маше 44 года. У неё двое детей, работа и планы на вечер. Проживите этот день вместе с ней.</p>
+          <button class="action" id="start">Начать день <span aria-hidden="true">→</span></button>
+        </div>
+        <img class="portrait" src="design/masha.webp" alt="Маша сидит у кухонного окна с чашкой.">
+      </div>
+      <div class="guide">
+        <p>В каждой ситуации выберите один ответ. Вы увидите, что получит Маша и чего ей это будет стоить.</p>
+        <ul class="key">
+          <li><b>−1</b>В ущерб себе</li><li><b>+1</b>Компромисс</li><li><b>+2</b>Бережный выбор</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="episode" hidden>
+      <div class="scene-card">
+      <div class="scene-copy">
+      <div id="position"><span id="counter"></span><span class="progress" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <p id="setting"></p>
+      <h1 id="title" tabindex="-1" aria-describedby="counter setting story"></h1>
+      <p id="story"></p>
+      </div>
+      <img class="scene-art" id="sceneArt" alt="">
+      </div>
+      <div class="work-area">
+      <section id="question" class="reveal-product-subtle" aria-labelledby="prompt">
+        <h2 id="prompt">Как бы вы поступили на месте Маши?</h2>
+        <div id="answers"></div>
+      </section>
+      <section id="feedback" class="reveal-product-subtle" aria-labelledby="choiceTitle" hidden>
+        <h2 id="choiceTitle">Ваш выбор</h2>
+        <p id="choice"></p>
+        <h2 id="score" tabindex="-1" aria-describedby="choice explanation"><span id="decision"></span> — <span id="points"></span></h2>
+      </section>
+      <div class="choices-meter" id="currentEnergy" role="meter" aria-label="Шкала решений Маши"
+           aria-valuemin="-3" aria-valuemax="6" aria-valuenow="0">
+        <div id="meterTitle">Куда ведут решения Маши?</div>
+        <div class="axis" aria-hidden="true">
+          <div class="path">
+            <div class="track"><div id="vector" hidden></div></div>
+          </div>
+        </div>
+        <div class="limits" aria-hidden="true">
+          <span>Ушла в минус</span><span>Вышла в плюс</span>
+        </div>
+      </div>
+      <dl id="explanation" hidden>
+        <div class="benefit-card"><dt>Что получает Маша</dt><dd id="benefit"></dd></div>
+        <div class="cost-card"><dt>Цена выбора</dt><dd id="cost"></dd></div>
+      </dl>
+      <button class="action" id="next" hidden></button>
+      </div>
+    </section>
+
+    <section id="end" hidden>
+      <div class="result-copy">
+      <p class="end-label"><i class="daylight" aria-hidden="true"></i>Итог дня</p>
+      <h1 id="finish" tabindex="-1" aria-describedby="example summary"></h1>
+      <p id="example"></p>
+      <p id="summary"></p>
+      </div>
+      <div class="reflection">
+      <p>Вспомните ситуацию, в которой вы узнали себя. Мысленно закончите фразу «В следующий раз я попробую…»</p>
+      <button class="action" id="restart">Пройти ещё раз <span aria-hidden="true">↻</span></button>
+      </div>
+    </section>
+    <noscript>Для прохождения тренажёра включите JavaScript в браузере.</noscript>
+  </main>
+
+  <script>
+    'use strict';
+
+    const situations = [
+      {
+        time: '07:45', place: 'Дома', title: 'Мам, где моя форма?',
+        story: 'До выхода в школу пятнадцать минут. Маша только села завтракать, а из детской её уже зовёт одиннадцатилетняя дочка. В рюкзаке нет формы для физкультуры. В шкафу дочка ещё не смотрела.',
+        choices: [
+          {
+            text: 'Давай вместе поищем. Ты проверь шкаф, а я сушилку.',
+            score: 1,
+            example: 'Утром Маша помогла дочке найти форму. Вдвоём они быстро справились, хотя Маше пришлось прервать завтрак.',
+            benefit: 'Форма нашлась быстро. Дочка тоже участвовала в поисках.',
+            cost: 'Маша прервала завтрак, хотя дочка вполне могла проверить оба места сама.'
+          },
+          {
+            text: 'Ты пока причешись, а я найду форму и сложу в рюкзак.',
+            score: -1,
+            example: 'Маша сама нашла форму и сложила её в рюкзак дочки. Дочка успела в школу, а у Маши почти не осталось времени на завтрак.',
+            benefit: 'Маша точно знает, что всё на месте и дочка успеет в школу.',
+            cost: 'Пока Маша ищет футболку и складывает вещи, времени на завтрак почти не остаётся. Сборы дочки снова легли на неё.'
+          },
+          {
+            text: 'Посмотри в шкафу и на сушилке. Если не найдёшь, я помогу.',
+            score: 2,
+            example: 'Утром Маша предложила дочке самой поискать форму и осталась рядом на случай, если понадобится помощь. Так Маша успела позавтракать.',
+            benefit: 'Дочка находит форму сама. Маша успевает позавтракать и остаётся рядом, если понадобится помощь.',
+            cost: 'Первые пару минут Маше тревожно. Очень хочется вскочить и проверить самой.'
+          }
+        ]
+      },
+      {
+        time: '16:00', place: 'На работе', title: 'Маш, выручишь?',
+        story: 'Таня просит подменить её с пяти до семи, чтобы успеть на концерт дочки. У Маши в 18:30 бассейн, до него ехать двадцать минут. Маша устала и мечтает поплавать. И Таню хочется выручить.',
+        choices: [
+          {
+            text: 'Давай я до шести, если найдёшь кого-нибудь на второй час.',
+            score: 1,
+            example: 'Маша подменила Таню на час и успела в бассейн. Правда, на то, чтобы переодеться и дойти до дорожки, осталось всего десять минут.',
+            benefit: 'Таня договаривается со сменщицей. Маша помогает коллеге и успевает в бассейн.',
+            cost: 'Маша отработала лишний час. На то, чтобы переодеться и дойти до дорожки, осталось десять минут.'
+          },
+          {
+            text: 'Сегодня у меня планы сразу после работы. Подменить не смогу.',
+            score: 2,
+            example: 'Маше было неловко отказать Тане. И всё же она сохранила свои планы и без спешки сходила в бассейн.',
+            benefit: 'Маша заканчивает вовремя. Она успевает перекусить, доехать без спешки и поплавать.',
+            cost: 'Тане нужно искать другую замену. Маше трудно видеть, как расстроилась коллега.'
+          },
+          {
+            text: 'Конечно, иди на концерт! Я останусь до семи.',
+            score: -1,
+            example: 'Чтобы Таня успела на концерт дочки, Маша взяла на себя ещё два часа работы и пропустила бассейн, которого так ждала.',
+            benefit: 'Таня успевает на выступление дочки. Маше приятно, что она смогла помочь.',
+            cost: 'Маша остаётся на работе ещё на два часа и пропускает бассейн. Занятие на этой неделе уже не перенести.'
+          }
+        ]
+      },
+      {
+        time: '21:30', place: 'Дома', title: 'Можешь говорить?',
+        story: 'Подруга звонит после трудного дня. Маша соскучилась и хочет услышать её голос. Сил хватит минут на десять, а их обычное «я на минуточку» заканчивается через час.',
+        choices: [
+          {
+            text: 'Я так соскучилась! У меня есть десять минут. Созвонимся ещё завтра?',
+            score: 2,
+            example: 'Вечером Маша заранее сказала подруге, что у неё есть десять минут. Она успела пообщаться и оставила себе время на отдых.',
+            benefit: 'Маша узнаёт, как прошёл день у подруги, и успевает рассказать о своём. Вечер остаётся свободным.',
+            cost: 'Через десять минут Маше приходится самой прервать интересный разговор и попрощаться.'
+          },
+          {
+            text: 'Давай завтра с утра? Я сегодня уже засыпаю.',
+            score: 1,
+            example: 'Маша перенесла разговор с подругой на утро. Она получила тихий вечер, хотя ей самой очень хотелось поболтать.',
+            benefit: 'Маша сохраняет тихий вечер и договаривается о разговоре, когда сил будет больше.',
+            cost: 'Сегодня она так и не поболтает с подругой, хотя ей самой этого хотелось.'
+          },
+          {
+            text: 'Конечно, я вся твоя. Рассказывай, что случилось.',
+            score: -1,
+            example: 'Маша чувствовала, что её хватит минут на десять, а проговорила с подругой целый час. К концу разговора она уже с трудом слушала.',
+            benefit: 'Подруга успевает выговориться. Маше приятно, что близкий человек ей доверяет.',
+            cost: 'Разговор длится час. Последние полчаса Маша с трудом следит за рассказом и ждёт, когда уже можно будет лечь.'
+          }
+        ]
+      }
+    ];
+
+    const changes = {
+      '-1': 'Маша действует себе в ущерб',
+      1: 'Маша идёт на компромисс',
+      2: 'Маша бережёт себя'
+    };
+    const meter = document.getElementById('currentEnergy');
+    const minimum = Number(meter.getAttribute('aria-valuemin'));
+    const intervals = Number(meter.getAttribute('aria-valuemax')) - minimum;
+    meter.style.setProperty('--intervals', intervals);
+    const track = meter.querySelector('.track');
+    for (let tick = 0; tick <= intervals; tick++) {
+      const value = minimum + tick;
+      const stop = document.createElement('span');
+      const label = document.createElement('b');
+      label.textContent = value > 0 ? '+' + value : String(value).replace('-', '−');
+      stop.append(label);
+      if (value === 0) {
+        const base = document.createElement('small');
+        base.textContent = 'База';
+        stop.append(base);
+      }
+      track.append(stop);
+    }
+    const meterTitle = document.getElementById('meterTitle');
+    const stops = track.querySelectorAll('span');
+    const meterQuestion = meterTitle.textContent;
+    const vector = document.getElementById('vector');
+    const selected = [];
+    let balance = 0;
+
+    function formatPoints(value) {
+      const count = Math.abs(value);
+      const unit = count === 1 ? 'балл' : (count >= 2 && count <= 4 ? 'балла' : 'баллов');
+      const sign = value < 0 ? '−' : (value > 0 ? '+' : '');
+      return sign + count + ' ' + unit;
+    }
+
+    // В разборе стрелка показывает один ход, в финале — итог относительно базы.
+    function showMovement(from, to) {
+      meter.setAttribute('aria-valuenow', to);
+      meter.setAttribute('aria-valuetext', to === 0 ? 'База, 0 баллов' : formatPoints(to));
+      meter.style.setProperty('--step', to - minimum);
+      meter.dataset.direction = to === from ? 'still' : (to < from ? 'left' : 'right');
+      stops.forEach((stop, i) => stop.classList.toggle('current', i === to - minimum));
+      vector.hidden = from === to;
+      vector.style.left = (from - minimum) * 100 / intervals + '%';
+      vector.style.width = Math.abs(to - from) * 100 / intervals + '%';
+      vector.style.transform = to < from ? 'scaleX(-1)' : 'none';
+    }
+
+    const intro = document.getElementById('intro');
+    const episode = document.getElementById('episode');
+    const question = document.getElementById('question');
+    const answers = document.getElementById('answers');
+    const feedback = document.getElementById('feedback');
+    const explanation = document.getElementById('explanation');
+    const end = document.getElementById('end');
+    const next = document.getElementById('next');
+    let currentIndex = 0;
+
+    function focusScreen(headingId) {
+      document.getElementById(headingId).focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    function showSituation(index) {
+      currentIndex = index;
+      meterTitle.textContent = meterQuestion;
+      meterTitle.hidden = false;
+      showMovement(0, balance);
+      const scene = situations[index];
+      episode.dataset.scene = index + 1;
+      document.getElementById('sceneArt').src = 'design/masha-scene-' + (index + 1) + '.webp';
+      document.getElementById('counter').textContent =
+        'Ситуация ' + (index + 1) + ' из ' + situations.length;
+      document.getElementById('setting').textContent = scene.time + ' · ' + scene.place;
+      document.getElementById('title').textContent = scene.title;
+      document.getElementById('story').textContent = scene.story;
+      scene.choices.forEach((choice, position) => {
+        const button = document.createElement('button');
+        const letter = document.createElement('span');
+        letter.className = 'letter';
+        letter.textContent = 'АБВ'[position];
+        button.append(letter, document.createTextNode(choice.text));
+        button.addEventListener('click', () => showOutcome(choice));
+        answers.append(button);
+      });
+
+      feedback.hidden = true;
+      explanation.hidden = true;
+      next.hidden = true;
+      question.hidden = false;
+      focusScreen('title');
+    }
+
+    function showOutcome(choice) {
+      question.hidden = true;
+      answers.replaceChildren();
+      selected.push(choice);
+      const change = changes[choice.score];
+      const previous = balance;
+      balance += choice.score;
+      feedback.dataset.points = choice.score;
+      showMovement(previous, balance);
+      document.getElementById('decision').textContent = change;
+      document.getElementById('points').textContent = formatPoints(choice.score);
+      meterTitle.hidden = true;
+      document.getElementById('choice').textContent = choice.text;
+      document.getElementById('benefit').textContent = choice.benefit;
+      document.getElementById('cost').textContent = choice.cost;
+      next.textContent = currentIndex === situations.length - 1
+        ? 'Завершить' : 'Следующая ситуация';
+      feedback.hidden = false;
+      explanation.hidden = false;
+      next.hidden = false;
+      const score = document.getElementById('score');
+      score.focus({ preventScroll: true });
+      next.scrollIntoView({ block: 'nearest' });
+      feedback.scrollIntoView({ block: 'nearest' });
+    }
+
+    function startDay() {
+      selected.length = 0;
+      balance = 0;
+      intro.hidden = true;
+      end.hidden = true;
+      explanation.before(meter);
+      episode.hidden = false;
+      showSituation(0);
+    }
+
+    function finishDay() {
+      const finish = document.getElementById('finish');
+      const summary = document.getElementById('summary');
+      let exampleChoice;
+      if (balance >= 4) {
+        finish.textContent = 'Маша бережёт себя';
+        summary.textContent = 'Сегодня Маша учитывала и свои потребности, когда решала, как помочь другим. Такие решения оставляют ей время на отдых и на то, что она любит.';
+        exampleChoice = selected.find(choice => choice.score === 2);
+      } else if (balance < 0) {
+        finish.textContent = 'Маша действует себе в ущерб';
+        summary.textContent = 'Сегодня Маша чаще откладывала свои дела, чтобы кого-то выручить. В какой из этих ситуаций ей хотелось бы оставить немного времени для себя?';
+        exampleChoice = selected.find(choice => choice.score === -1);
+      } else {
+        finish.textContent = 'Маша учится учитывать свои потребности';
+        summary.textContent = 'Сегодня Маше удавалось учитывать свои желания хотя бы отчасти. Вспомните один такой момент. Что помогло ей решить, сколько она готова взять на себя?';
+        exampleChoice = selected.find(choice => choice.score === 1) ?? selected.find(choice => choice.score === 2);
+      }
+
+      document.getElementById('example').textContent = exampleChoice.example;
+      summary.after(meter);
+      meterTitle.textContent = 'Итог дня: ' + formatPoints(balance);
+      meterTitle.hidden = false;
+      showMovement(0, balance);
+      episode.hidden = true;
+      end.hidden = false;
+      focusScreen('finish');
+    }
+
+    document.getElementById('start').addEventListener('click', startDay);
+    document.getElementById('restart').addEventListener('click', startDay);
+    next.addEventListener('click', () => {
+      if (currentIndex + 1 < situations.length) {
+        showSituation(currentIndex + 1);
+      } else {
+        finishDay();
+      }
+    });
+  </script>
+</body>
+</html>
